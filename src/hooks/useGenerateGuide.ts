@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef } from 'react'
-import { generateGuide } from '../lib/openrouter'
+import { generateGuide } from '../lib/openai'
 import { getCachedGuide, cacheGuide } from '../lib/cache'
 
 interface UseGenerateGuideReturn {
@@ -19,8 +19,7 @@ export function useGenerateGuide(): UseGenerateGuideReturn {
   const abortRef = useRef<AbortController | null>(null)
 
   const generate = useCallback(async (slug: string, lang = 'pt-BR'): Promise<string | null> => {
-    const cacheKey = `${slug}:${lang}`
-    const cached = getCachedGuide(cacheKey)
+    const cached = getCachedGuide(slug, lang)
     if (cached) {
       setContent(cached.content)
       setTitle(cached.title)
@@ -33,11 +32,17 @@ export function useGenerateGuide(): UseGenerateGuideReturn {
 
     setIsLoading(true)
     setError(null)
+    setContent(null)
 
     try {
-      const guideContent = await generateGuide({ slug, language: lang, signal: controller.signal })
+      const guideContent = await generateGuide({
+        slug,
+        language: lang,
+        signal: controller.signal,
+        onChunk: (partial) => setContent(partial),
+      })
       const formattedTitle = slug.charAt(0).toUpperCase() + slug.slice(1)
-      cacheGuide(cacheKey, formattedTitle, guideContent)
+      cacheGuide(slug, formattedTitle, guideContent, lang)
       setContent(guideContent)
       setTitle(formattedTitle)
       return guideContent
