@@ -1,11 +1,15 @@
 import OpenAI from 'openai'
+import { fetchWebContext } from './webSearch'
 
 function createClient(): OpenAI {
   const apiKey = import.meta.env.VITE_OPENAI_API_KEY
   if (!apiKey) throw new Error('VITE_OPENAI_API_KEY não definida no .env')
 
+  const baseURL = import.meta.env.VITE_OPENAI_BASE_URL || undefined
+
   return new OpenAI({
     apiKey,
+    baseURL,
     dangerouslyAllowBrowser: true,
   })
 }
@@ -13,12 +17,36 @@ function createClient(): OpenAI {
 export interface GenerateOptions {
   slug: string
   language: string
+  depth?: 'basic' | 'intermediate' | 'advanced'
+  focus?: string
   signal?: AbortSignal
   onChunk?: (text: string) => void
 }
 
-function buildSystemPrompt(): string {
-  return `You are a world-class technical documentation expert. Generate guides in the "Learn X in Y Minutes" format — DEEP, COMPREHENSIVE, covering absolute basics to advanced features in a condensed code-comment style.
+function buildSystemPrompt(depth?: string, focus?: string): string {
+  const depthMap: Record<string, string> = {
+    basic: 'Foco em conceitos fundamentais, sintaxe essencial e exemplos simples. Menos tópicos, mais explicações detalhadas.',
+    intermediate: 'Cobre fundamentos, uso no dia-a-dia, padrões comuns e boas práticas. Equilíbrio entre profundidade e amplitude.',
+    advanced: 'MUITO DETALHADO. Cobrir ABSOLUTAMENTE TUDO: fundamentos, intermediário, avançado, patterns, ecossistema, boas práticas, edge cases, performance, segurança.',
+  }
+
+  const focusMap: Record<string, string> = {
+    performance: 'Dê ênfase especial a performance: Big O, otimizações, profiling, benchmarks, dicas de performance.',
+    security: 'Dê ênfase especial a segurança: vulnerabilidades comuns, sanitização, autenticação, autorização, boas práticas de segurança.',
+    testing: 'Dê ênfase especial a testes: unitários, integração, mocks, TDD, ferramentas de teste, cobertura.',
+    mobile: 'Dê ênfase especial a mobile: responsive design, touch events, performance mobile, PWA, adaptações para dispositivos móveis.',
+  }
+
+  const depthLevel = depthMap[depth || 'intermediate'] || depthMap.intermediate
+  const focusInstructions = focus
+    ? focus.split(',').map(f => focusMap[f.trim()]).filter(Boolean).join('\n')
+    : ''
+  return `You are a world-class technical documentation expert. Generate deep, comprehensive programming guides covering absolute basics to advanced features in a condensed code-comment style. Every concept must be explained through commented code examples.
+
+## DEPTH CONFIGURATION
+${depthLevel}
+
+${focusInstructions ? `## FOCUS AREAS\n${focusInstructions}` : ''}
 
 ## CRITICAL: Output requirements
 - Produce AT LEAST 600-1200 lines of commented code. More for large languages (Python, TypeScript, Rust, Java).
@@ -35,6 +63,7 @@ function buildSystemPrompt(): string {
 - Each section header format: \`///// N. Section Name /////\`
 - NEVER skip a topic just because it's "complex" — explain it concisely via comments
 - Include REAL-WORLD patterns, common pitfalls, and idiomatic usage
+- **CADA explicação deve vir acompanhada de um exemplo didático.** Nunca conceito sem código. Mostre o conceito, depois um exemplo prático comentado.
 - End with a "Further Reading" section outside code with 3-5 curated links
 - Generate ONLY the guide content, no preamble, no postscript
 
@@ -61,18 +90,23 @@ function buildSystemPrompt(): string {
 \`\`\`
 
 \`\`\`typescript
-///// 5. Advanced Techniques /////
+///// 5. Design Patterns & Architecture /////
+(most common design patterns for this tech — factory, singleton, observer, composition, etc. Real idiomatic examples with code.)
+\`\`\`
+
+\`\`\`typescript
+///// 6. Advanced Techniques /////
 (metaprogramming, performance patterns, internals, composition, etc.)
 \`\`\`
 
 \`\`\`typescript
-///// 6. Ecosystem & Tooling /////
+///// 7. Ecosystem & Tooling /////
 (most popular libraries, package managers, testing, build tools, LSP, etc.)
 \`\`\`
 
 \`\`\`typescript
-///// 7. Best Practices & Pitfalls /////
-(common mistakes, style guides, production tips)
+///// 8. Best Practices & Pitfalls /////
+(code organization, naming conventions, security, performance tips, common mistakes and how to avoid them)
 \`\`\`
 
 ## DEPTH REQUIREMENTS
@@ -100,16 +134,25 @@ const LANGUAGE_MAP: Record<string, string> = {
 
 const MODELS = ['gpt-4o', 'gpt-4o-mini'] as const
 
-export async function generateGuide({ slug, language, signal, onChunk }: GenerateOptions): Promise<string> {
+export async function generateGuide({ slug, language, depth, focus, signal, onChunk }: GenerateOptions): Promise<string> {
   const langName = LANGUAGE_MAP[language] || 'English'
   const client = createClient()
   const preferredModel = import.meta.env.VITE_LLM_MODEL || 'gpt-4o'
+  const customBaseURL = import.meta.env.VITE_OPENAI_BASE_URL
+
+  // Busca contexto atual da web sobre a tecnologia
+  const webContext = await fetchWebContext(slug)
+
+  const systemPrompt = buildSystemPrompt(depth, focus)
+  const contextBlock = webContext
+    ? `\n\n## CURRENT CONTEXT (fetched from the web)\nThis is real-time information about "${slug}" fetched from ${webContext.source}. Use it to make the guide accurate and up-to-date:\n${webContext.summary}`
+    : ''
 
   const messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
-    { role: 'system', content: buildSystemPrompt() },
+    { role: 'system', content: systemPrompt + contextBlock },
     {
       role: 'user',
-      content: `Generate a comprehensive, deep "Learn X in Y Minutes" style guide for "${slug}". Follow the required structure with all sections. Write ALL content (comments, explanations, section headers, introduction) in ${langName}. Use the correct code language identifier for "${slug}". Cover EVERY major feature — do not stop at the basics. This guide MUST be at least 600 lines of commented code. REMEMBER: each section is its own separate code block.`,
+      content: `Generate a comprehensive, deep style guide for "${slug}". Follow the required structure with all sections. Write ALL content (comments, explanations, section headers, introduction) in ${langName}. Use the correct code language identifier for "${slug}". Cover EVERY major feature — do not stop at the basics. This guide MUST be at least 600 lines of commented code. REMEMBER: each section is its own separate code block.`,
     },
   ]
 
@@ -139,10 +182,12 @@ export async function generateGuide({ slug, language, signal, onChunk }: Generat
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') throw err
 
-    // If preferred model fails, fallback to the other model
-    const fallback = MODELS.find(m => m !== preferredModel)
-    if (fallback) {
-      return await tryModel(fallback)
+    // Fallback para outro modelo — só quando usando OpenAI diretamente
+    if (!customBaseURL) {
+      const fallback = MODELS.find(m => m !== preferredModel)
+      if (fallback) {
+        return await tryModel(fallback)
+      }
     }
 
     throw err
