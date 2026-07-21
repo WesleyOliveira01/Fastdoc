@@ -14,7 +14,7 @@ export function Home() {
 
   const handleSearch = (slug: string, lang: LanguageCode) => {
     setCurrentLang(lang)
-    navigate(`/guide/${slug}?lang=${lang}`)
+    navigate(`/guide/${encodeURIComponent(slug)}?lang=${lang}`)
   }
 
   return (
@@ -77,7 +77,7 @@ export function Home() {
             {guides.slice(0, 5).map(guide => (
               <Link
                 key={guide.slug}
-                to={`/guide/${guide.slug}`}
+                to={`/guide/${encodeURIComponent(guide.slug)}`}
                 className="flex items-center justify-between p-3.5 rounded-xl bg-card border border-border/30 hover:bg-muted/40 hover:border-border/60 transition-all duration-200 group"
               >
                 <div className="flex items-center gap-3">
