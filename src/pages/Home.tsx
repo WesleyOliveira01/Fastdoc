@@ -12,9 +12,16 @@ export function Home() {
   const [currentLang, setCurrentLang] = useState<LanguageCode>('pt-BR')
   const guides = getAllCachedGuides()
 
-  const handleSearch = (slug: string, lang: LanguageCode) => {
+  const handleSearch = (slug: string, lang: LanguageCode, depth?: string, focus?: string) => {
     setCurrentLang(lang)
-    navigate(`/guide/${encodeURIComponent(slug)}?lang=${lang}`)
+    const params = new URLSearchParams({ lang })
+    if (depth && depth !== 'intermediate') params.set('depth', depth)
+    if (focus) params.set('focus', focus)
+    navigate(`/guide/${encodeURIComponent(slug)}?${params.toString()}`)
+  }
+
+  const handleQuickTech = (tech: string) => {
+    navigate(`/guide/${encodeURIComponent(tech)}?lang=${currentLang}`)
   }
 
   return (
@@ -36,7 +43,7 @@ export function Home() {
             rel="noopener noreferrer"
             className="text-primary/80 hover:text-primary underline underline-offset-2"
           >
-            Learn X in Y Minutes
+            documentação comentada
           </a>
           , usando IA.
         </p>
@@ -48,7 +55,7 @@ export function Home() {
         {QUICK_TECHS.map(tech => (
           <button
             key={tech}
-            onClick={() => handleSearch(tech, currentLang)}
+            onClick={() => handleQuickTech(tech)}
             className="px-4 py-2 rounded-lg bg-muted/30 border border-border/40 text-muted-foreground hover:text-primary hover:border-primary/30 font-mono text-xs transition-all duration-200"
           >
             {tech}
