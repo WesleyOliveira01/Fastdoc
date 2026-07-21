@@ -13,6 +13,9 @@ dist-ssr
 *.local
 .env
 
+# Only use bun or pnpm, never npm
+package-lock.json
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
