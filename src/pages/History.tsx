@@ -1,54 +1,64 @@
 import { Link } from 'react-router-dom'
-import { getAllCachedGuides } from '../lib/cache'
+import { History as HistoryIcon, Clock, ArrowRight, FileText } from 'lucide-react'
+import { getAllCachedGuides } from '@/lib/cache'
+
+
 
 export function History() {
   const guides = getAllCachedGuides()
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-12">
-      <h1 className="text-2xl font-bold text-gray-100 mb-8">Histórico</h1>
+      <div className="flex items-center gap-3 mb-8">
+        <div className="w-10 h-10 rounded-xl bg-primary/8 flex items-center justify-center">
+          <HistoryIcon className="w-5 h-5 text-primary" />
+        </div>
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Histórico</h1>
+          <p className="text-sm text-muted-foreground font-mono">
+            {guides.length} {guides.length === 1 ? 'guia salvo' : 'guias salvos'} no cache local
+          </p>
+        </div>
+      </div>
 
       {guides.length === 0 ? (
         <div className="text-center py-16">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gray-800/30 mb-6">
-            <svg className="w-8 h-8 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-muted/30 mb-6">
+            <Clock className="w-8 h-8 text-muted-foreground/50" />
           </div>
-          <p className="text-gray-500 text-sm mb-2">Nenhum guia gerado ainda</p>
-          <Link
-            to="/"
-            className="text-emerald-400 hover:text-emerald-300 text-sm underline underline-offset-2"
-          >
+          <p className="text-muted-foreground text-sm mb-2">Nenhum guia gerado ainda</p>
+          <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-primary hover:text-primary/80 underline underline-offset-2 transition-colors">
             Gerar seu primeiro guia
           </Link>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {guides.map(guide => (
             <Link
               key={guide.slug}
               to={`/guide/${guide.slug}`}
-              className="flex items-center justify-between p-4 rounded-xl bg-gray-900/30 border border-gray-800/40
-                         hover:bg-gray-900/50 hover:border-gray-700/60 transition-all duration-200 group"
+              className="flex items-center justify-between p-4 rounded-xl bg-card border border-border/30 hover:bg-muted/40 hover:border-border/60 transition-all duration-200 group"
             >
-              <div>
-                <h3 className="text-gray-200 font-medium group-hover:text-emerald-400 transition-colors">
-                  {guide.title}
-                </h3>
-                <p className="text-xs text-gray-600 font-mono mt-1">
-                  {new Date(guide.timestamp).toLocaleDateString('pt-BR', {
-                    day: 'numeric',
-                    month: 'short',
-                    year: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                </p>
+              <div className="flex items-center gap-4">
+                <div className="w-9 h-9 rounded-lg bg-primary/8 flex items-center justify-center">
+                  <FileText className="w-4 h-4 text-primary/60" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-medium text-foreground/90 group-hover:text-primary transition-colors">
+                    {guide.title}
+                  </h3>
+                  <p className="text-xs text-muted-foreground font-mono mt-0.5">
+                    {new Date(guide.timestamp).toLocaleDateString('pt-BR', {
+                      day: 'numeric',
+                      month: 'short',
+                      year: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </p>
+                </div>
               </div>
-              <svg className="w-4 h-4 text-gray-600 group-hover:text-emerald-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
+              <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
             </Link>
           ))}
         </div>

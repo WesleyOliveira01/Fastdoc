@@ -1,13 +1,13 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import { Header } from './components/Header'
-import { Home } from './pages/Home'
-import { Guide } from './pages/Guide'
-import { History } from './pages/History'
+import { Header } from '@/components/Header'
+import { Home } from '@/pages/Home'
+import { Guide } from '@/pages/Guide'
+import { History } from '@/pages/History'
 
 export default function App() {
   return (
     <BrowserRouter>
-      <div className="min-h-screen bg-gray-950">
+      <div className="min-h-screen bg-background">
         <Header />
         <main>
           <Routes>
