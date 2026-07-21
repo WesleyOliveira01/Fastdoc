@@ -1,77 +1,132 @@
-# React + TypeScript + Vite
+<p align="center">
+  <img src="public/favicon.svg" width="64" height="64" alt="FastDoc AI">
+</p>
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+<h1 align="center">FastDoc AI</h1>
 
-Currently, two official plugins are available:
+<p align="center">
+  Gerador de guias de programação no estilo <em>Learn X in Y Minutes</em>, usando inteligência artificial.
+</p>
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+<p align="center">
+  <img src="https://img.shields.io/badge/Vite-8.1-646CFF?logo=vite" alt="Vite">
+  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react" alt="React">
+  <img src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss" alt="Tailwind CSS">
+  <img src="https://img.shields.io/badge/shadcn/ui-latest-000?logo=shadcnui" alt="shadcn/ui">
+</p>
 
-## React Compiler
+---
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+## Visão Geral
 
-Note: This will impact Vite dev & build performances.
+FastDoc AI permite que você gere documentação técnica concisa e comentada no formato clássico [Learn X in Y Minutes](https://learnxinyminutes.com). Basta digitar o nome de uma linguagem, framework ou conceito, e a IA produz um guia completo com código comentado, cobrindo do básico ao avançado.
 
-## Expanding the ESLint configuration
+### Funcionalidades
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- **Geração com IA** — guias completos no formato de cheatsheet comentado
+- **7 idiomas** — Português, English, Español, Français, Deutsch, 日本語, 中文
+- **Cache local** — guias já gerados ficam salvos no navegador (localStorage)
+- **Histórico** — acesso rápido a todos os guias salvos
+- **Syntax Highlighting** — código com destaque de sintaxe (tema escuro)
+- **Seletor de idioma** — escolha o idioma da documentação gerada
+- **Responsivo** — funciona em desktop e mobile
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Stack
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+| Camada | Tecnologia |
+|--------|-----------|
+| Build | [Vite 8](https://vite.dev) |
+| UI | [React 19](https://react.dev) + [TypeScript 6](https://www.typescriptlang.org) |
+| Estilização | [Tailwind CSS 4](https://tailwindcss.com) + [shadcn/ui](https://ui.shadcn.com) |
+| Ícones | [Lucide](https://lucide.dev) |
+| IA | [OpenRouter](https://openrouter.ai) (LLM) |
+| Roteamento | [React Router](https://reactrouter.com) |
+| Markdown | [react-markdown](https://remarkjs.github.io/react-markdown/) + [rehype-highlight](https://github.com/rehypejs/rehype-highlight) |
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Pré-requisitos
 
+- **Node.js** >= 20
+- **Bun** >= 1.3 ou **pnpm** >= 11 (npm não é suportado)
+- Conta no [OpenRouter](https://openrouter.ai) (gratuita)
+
+## Instalação
+
+```bash
+# Clone o repositório
+git clone https://github.com/WesleyOliveira01/Fastdoc.git
+cd Fastdoc
+
+# Instale as dependências (escolha um)
+bun install
+# ou
+pnpm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Configuração
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Crie um arquivo `.env` na raiz do projeto:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```env
+# Chave da API do OpenRouter (https://openrouter.ai/keys)
+VITE_OPENROUTER_API_KEY=sk-or-v1-sua-chave-aqui
+
+# Modelo LLM (opcional — padrão: deepseek/deepseek-chat:free)
+VITE_LLM_MODEL=deepseek/deepseek-chat:free
+```
+
+> **Dica:** Comece com o modelo free (`deepseek/deepseek-chat:free`). Para guias mais profundos, experimente `anthropic/claude-sonnet-4` ou `google/gemini-2.5-flash`.
+
+## Uso
+
+```bash
+# Iniciar servidor de desenvolvimento
+bun run dev
+# ou
+pnpm dev
+```
+
+Abra [http://localhost:5173](http://localhost:5173) no navegador.
+
+1. Digite o nome de uma tecnologia (ex: `angular`, `rust`, `react hooks`)
+2. Selecione o idioma desejado
+3. Clique em gerar
+4. Pronto! O guia é salvo automaticamente no cache local
+
+## Scripts
+
+| Comando | Descrição |
+|---------|-----------|
+| `dev` / `start` | Inicia servidor de desenvolvimento |
+| `build` | Compila TypeScript e gera build de produção |
+| `lint` | Executa ESLint |
+| `preview` | Serve o build de produção localmente |
+
+## Estrutura do Projeto
 
 ```
+src/
+├── components/
+│   ├── ui/              # Componentes shadcn/ui (Button, Input, Select, Card, etc.)
+│   ├── Header.tsx       # Navegação com dropdown "Meus Guias"
+│   ├── SearchBar.tsx    # Input de busca + seletor de idioma
+│   └── CodeViewer.tsx   # Renderização de Markdown com syntax highlighting
+├── pages/
+│   ├── Home.tsx         # Página inicial com busca e guias recentes
+│   ├── Guide.tsx        # Exibição do guia gerado (loading + conteúdo)
+│   └── History.tsx      # Histórico de guias cacheados
+├── hooks/
+│   └── useGenerateGuide.ts  # Hook de geração com cache e chamada à IA
+├── lib/
+│   ├── cache.ts         # Utilitário de localStorage
+│   ├── languages.ts     # Lista de idiomas suportados
+│   ├── openrouter.ts    # Integração com a API OpenRouter
+│   └── utils.ts         # Função cn() (clsx + tailwind-merge)
+├── App.tsx              # Configuração de rotas
+├── main.tsx             # Entry point
+└── index.css            # Estilos globais + tema shadcn/ui
+```
+
+## Licença
+
+MIT
