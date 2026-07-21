@@ -1,12 +1,14 @@
 import { useState, useRef, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { BookOpen, ChevronDown, Clock, Sparkles } from 'lucide-react'
+import { BookOpen, ChevronDown, Clock, Sparkles, Sun, Moon } from 'lucide-react'
 import { getAllCachedGuides } from '@/lib/cache'
+import { useTheme } from '@/hooks/useTheme'
 
 export function Header() {
   const [showDropdown, setShowDropdown] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
   const guides = getAllCachedGuides()
+  const { theme, toggleTheme } = useTheme()
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -88,6 +90,14 @@ export function Header() {
               </div>
             )}
           </div>
+
+          <button
+            onClick={toggleTheme}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors rounded-md hover:bg-muted/50"
+            aria-label={theme === 'dark' ? 'Alternar para modo claro' : 'Alternar para modo escuro'}
+          >
+            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
         </nav>
       </div>
     </header>
