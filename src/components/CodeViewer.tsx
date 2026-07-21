@@ -1,3 +1,4 @@
+import { useRef, useEffect } from 'react'
 import Markdown from 'react-markdown'
 import rehypeHighlight from 'rehype-highlight'
 
@@ -6,13 +7,30 @@ interface CodeViewerProps {
 }
 
 export function CodeViewer({ content }: CodeViewerProps) {
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!containerRef.current) return
+    containerRef.current.querySelectorAll('pre code').forEach((code) => {
+      const text = code.textContent || ''
+      const match = text.match(/\/\/\/\/\/\s*(\d+)\./)
+      if (match) {
+        const pre = code.closest('pre')
+        if (pre && !pre.id) {
+          pre.id = `section-${match[1]}`
+          pre.style.scrollMarginTop = '96px'
+        }
+      }
+    })
+  }, [content])
+
   return (
-    <div className="prose prose-invert max-w-none">
+    <div ref={containerRef} className="prose prose-invert max-w-none">
       <Markdown
         rehypePlugins={[rehypeHighlight]}
         components={{
           pre({ children }) {
-            return <pre className="!bg-muted/60 !border !border-border/50 !rounded-xl !p-0 !my-6 overflow-hidden">{children}</pre>
+            return <pre className="!bg-muted/60 !border !border-border/50 !rounded-xl !p-0 !my-6 overflow-x-auto !w-full">{children}</pre>
           },
           code({ className, children, ...props }) {
             const isInline = !className
