@@ -3,7 +3,7 @@ import { generateGuide } from '../lib/openai'
 import { getCachedGuide, cacheGuide } from '../lib/cache'
 
 interface UseGenerateGuideReturn {
-  generate: (slug: string, lang?: string) => Promise<string | null>
+  generate: (slug: string, lang?: string, depth?: string, focus?: string) => Promise<string | null>
   content: string | null
   title: string
   isLoading: boolean
@@ -18,12 +18,15 @@ export function useGenerateGuide(): UseGenerateGuideReturn {
   const [error, setError] = useState<string | null>(null)
   const abortRef = useRef<AbortController | null>(null)
 
-  const generate = useCallback(async (slug: string, lang = 'pt-BR'): Promise<string | null> => {
-    const cached = getCachedGuide(slug, lang)
-    if (cached) {
-      setContent(cached.content)
-      setTitle(cached.title)
-      return cached.content
+  const generate = useCallback(async (slug: string, lang = 'pt-BR', depth?: string, focus?: string): Promise<string | null> => {
+    // Skip cache if custom depth/focus is specified
+    if (!depth && !focus) {
+      const cached = getCachedGuide(slug, lang)
+      if (cached) {
+        setContent(cached.content)
+        setTitle(cached.title)
+        return cached.content
+      }
     }
 
     abortRef.current?.abort()
@@ -38,11 +41,16 @@ export function useGenerateGuide(): UseGenerateGuideReturn {
       const guideContent = await generateGuide({
         slug,
         language: lang,
+        depth: depth as 'basic' | 'intermediate' | 'advanced' | undefined,
+        focus,
         signal: controller.signal,
         onChunk: (partial) => setContent(partial),
       })
       const formattedTitle = slug.charAt(0).toUpperCase() + slug.slice(1)
-      cacheGuide(slug, formattedTitle, guideContent, lang)
+      // Only cache default requests (no custom depth/focus)
+      if (!depth && !focus) {
+        cacheGuide(slug, formattedTitle, guideContent, lang)
+      }
       setContent(guideContent)
       setTitle(formattedTitle)
       return guideContent
