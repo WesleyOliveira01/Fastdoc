@@ -1,8 +1,9 @@
-import { useEffect } from 'react'
+import { useEffect, useCallback } from 'react'
 import { useParams, useSearchParams, Link } from 'react-router-dom'
-import { Loader2, ArrowLeft, AlertCircle } from 'lucide-react'
+import { Loader2, ArrowLeft, RefreshCw } from 'lucide-react'
 import { useGenerateGuide } from '@/hooks/useGenerateGuide'
 import { CodeViewer } from '@/components/CodeViewer'
+import { Toc } from '@/components/Toc'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Badge } from '@/components/ui/badge'
 
@@ -16,28 +17,14 @@ export function Guide() {
     if (slug) generate(slug, lang)
   }, [slug, lang, generate])
 
-  if (error) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 py-16 text-center">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-destructive/10 mb-6">
-          <AlertCircle className="w-8 h-8 text-destructive" />
-        </div>
-        <h2 className="text-xl font-semibold text-foreground/90 mb-2">Erro ao gerar guia</h2>
-        <p className="text-muted-foreground text-sm mb-6 max-w-md mx-auto">{error}</p>
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 text-sm transition-all duration-200"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Tentar novamente
-        </Link>
-      </div>
-    )
-  }
+  const handleRetry = useCallback(() => {
+    if (slug) generate(slug, lang)
+  }, [slug, lang, generate])
 
-  if (isLoading) {
+  // Enquanto não tem conteúdo, mostra loading — mesmo se houve erro
+  if (!content) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-12">
+      <div className="max-w-6xl mx-auto px-4 py-12">
         <div className="flex items-center justify-between mb-8">
           <div>
             <Link
@@ -51,31 +38,48 @@ export function Guide() {
               {slug?.charAt(0).toUpperCase()}{slug?.slice(1)}
             </h1>
           </div>
-          <Badge variant="outline" className="gap-1.5 text-primary/70 border-primary/20">
-            <Loader2 className="w-3 h-3 animate-spin" />
-            gerando...
-          </Badge>
+          {isLoading && (
+            <Badge variant="outline" className="gap-1.5 text-primary/70 border-primary/20">
+              <Loader2 className="w-3 h-3 animate-spin" />
+              gerando...
+            </Badge>
+          )}
         </div>
 
         <div className="rounded-xl bg-card border border-border/40 p-6 mb-6">
-          <div className="flex items-center gap-3 mb-4">
-            <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-            <span className="text-xs text-muted-foreground font-mono">IA está gerando seu guia</span>
-          </div>
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground/70 font-mono">
-              <span className="text-primary/70">➜</span>
-              <span>Analisando tecnologia: <span className="text-foreground/60">{slug}</span></span>
+          {isLoading ? (
+            <>
+              <div className="flex items-center gap-3 mb-4">
+                <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                <span className="text-xs text-muted-foreground font-mono">IA está gerando seu guia</span>
+              </div>
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground/70 font-mono">
+                  <span className="text-primary/70">➜</span>
+                  <span>Analisando tecnologia: <span className="text-foreground/60">{slug}</span></span>
+                </div>
+                <div className="flex items-center gap-2 text-xs text-muted-foreground/70 font-mono">
+                  <span className="text-primary/70">➜</span>
+                  <span>Estruturando seções do guia</span>
+                </div>
+                <div className="flex items-center gap-2 text-xs text-muted-foreground/70 font-mono">
+                  <span className="text-primary/70">➜</span>
+                  <span>Gerando exemplos de código comentados</span>
+                </div>
+              </div>
+            </>
+          ) : error ? (
+            <div className="flex flex-col items-center gap-3 py-4">
+              <p className="text-xs text-muted-foreground text-center max-w-md">{error}</p>
+              <button
+                onClick={handleRetry}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 text-xs transition-all duration-200"
+              >
+                <RefreshCw className="w-3 h-3" />
+                Tentar novamente
+              </button>
             </div>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground/70 font-mono">
-              <span className="text-primary/70">➜</span>
-              <span>Estruturando seções do guia</span>
-            </div>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground/70 font-mono">
-              <span className="text-primary/70">➜</span>
-              <span>Gerando exemplos de código comentados</span>
-            </div>
-          </div>
+          ) : null}
         </div>
 
         <div className="space-y-5">
@@ -96,10 +100,8 @@ export function Guide() {
     )
   }
 
-  if (!content) return null
-
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
+    <div className="max-w-6xl mx-auto px-4 py-8">
       <div className="flex items-center justify-between mb-8">
         <div>
           <Link
@@ -116,7 +118,12 @@ export function Guide() {
         </Badge>
       </div>
 
-      <CodeViewer content={content} />
+      <div className="flex gap-8">
+        <div className="min-w-0 flex-1">
+          <CodeViewer content={content} />
+        </div>
+        <Toc content={content} />
+      </div>
     </div>
   )
 }
