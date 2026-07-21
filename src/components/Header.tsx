@@ -62,7 +62,7 @@ export function Header() {
                     {guides.slice(0, 10).map(guide => (
                       <li key={guide.slug}>
                         <Link
-                          to={`/guide/${guide.slug}`}
+                          to={`/guide/${encodeURIComponent(guide.slug)}`}
                           onClick={() => setShowDropdown(false)}
                           className="flex items-center justify-between px-4 py-2.5 hover:bg-muted/50 transition-colors"
                         >
