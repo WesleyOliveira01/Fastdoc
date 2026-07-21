@@ -26,3 +26,8 @@ export function cacheGuide(slug: string, title: string, content: string, lang: s
   guides.unshift({ slug, lang, title, content, timestamp: Date.now() })
   localStorage.setItem(CACHE_KEY, JSON.stringify(guides))
 }
+
+export function removeCachedGuide(slug: string, lang: string): void {
+  const guides = getAllCachedGuides().filter(g => !(g.slug === slug && g.lang === lang))
+  localStorage.setItem(CACHE_KEY, JSON.stringify(guides))
+}
