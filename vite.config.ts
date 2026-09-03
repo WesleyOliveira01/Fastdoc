@@ -15,4 +15,10 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  server: {
+    // Dev: o frontend (5173) repassa /api para o server local (3001)
+    proxy: {
+      '/api': 'http://localhost:3001',
+    },
+  },
 })
