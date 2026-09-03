@@ -1,5 +1,6 @@
 # ============================================================
-# Stage 1: Build — compila o frontend com Bun
+# Stage 1: Build — compila o frontend com Bun (sem segredos:
+# nenhuma API key entra no bundle, então não há ARGs VITE_*)
 # ============================================================
 FROM oven/bun:1.3 AS builder
 
@@ -12,29 +13,25 @@ RUN bun install --frozen-lockfile
 # Copia o resto do código
 COPY . .
 
-# ARGs para as VITE_ env vars (passadas via --build-arg ou docker-compose)
-ARG VITE_OPENAI_API_KEY
-ARG VITE_OPENAI_BASE_URL
-ARG VITE_LLM_MODEL
-
-ENV VITE_OPENAI_API_KEY=$VITE_OPENAI_API_KEY
-ENV VITE_OPENAI_BASE_URL=$VITE_OPENAI_BASE_URL
-ENV VITE_LLM_MODEL=$VITE_LLM_MODEL
-
 # Build de produção
 RUN bun run build
 
 # ============================================================
-# Stage 2: Servir com Nginx (leve, ~20MB)
+# Stage 2: Runtime — server Bun serve a API + o frontend.
+# A API key fica SOMENTE no ambiente do container, nunca no JS.
 # ============================================================
-FROM nginx:alpine
+FROM oven/bun:1.3 AS runtime
 
-# Copia os arquivos estáticos do build
-COPY --from=builder /app/dist /usr/share/nginx/html
+WORKDIR /app
 
-# Configuração do Nginx para SPA (React Router)
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY package.json bun.lock ./
+RUN bun install --production --frozen-lockfile
+
+COPY --from=builder /app/dist ./dist
+COPY server ./server
+
+ENV PORT=80
 
 EXPOSE 80
 
-CMD ["nginx", "-g", "daemon off;"]
+CMD ["bun", "server/index.ts"]
