@@ -1,17 +1,13 @@
-version: "3.8"
-
 services:
   fastdoc:
-    build:
-      context: .
-      args:
-        # Passa as variáveis do .env como ARGs do Docker (obrigatório para VITE_*)
-        VITE_OPENAI_API_KEY: ${VITE_OPENAI_API_KEY}
-        VITE_OPENAI_BASE_URL: ${VITE_OPENAI_BASE_URL:-}
-        VITE_LLM_MODEL: ${VITE_LLM_MODEL:-gpt-4o}
+    build: .
     ports:
       - "8080:80"
     environment:
-      # Nível de log do Nginx
-      - NGINX_HOST=localhost
+      # Chave do provedor LLM — fica só no servidor, nunca no bundle JS.
+      # Preencha no .env (copie de .env.example).
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://opencode.ai/zen/go/v1}
+      LLM_MODEL: ${LLM_MODEL:-mimo-v2.5}
+      PORT: 80
     restart: unless-stopped
