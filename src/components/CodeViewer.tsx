@@ -15,12 +15,13 @@ function extractText(children: React.ReactNode): string {
     return children.map(extractText).join('')
   }
   if (children && typeof children === 'object' && 'props' in children) {
-    return extractText((children as any).props.children)
+    const props = children.props as { children?: React.ReactNode }
+    return extractText(props.children)
   }
   return ''
 }
 
-function CodeBlock({ codeText, lineCount, children }: { codeText: string; lineCount: number; children: React.ReactNode }) {
+function CodeBlock({ codeText, children }: { codeText: string; children: React.ReactNode }) {
   const [copied, setCopied] = useState(false)
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -53,17 +54,8 @@ function CodeBlock({ codeText, lineCount, children }: { codeText: string; lineCo
           <Copy className="w-3.5 h-3.5" />
         )}
       </button>
-      <pre className="!bg-muted/60 !border !border-border/50 !rounded-xl !p-0 !my-6 overflow-hidden !w-full">
-        <div className="flex">
-          <div className="inline-flex flex-col items-end pr-4 select-none text-[11px] leading-relaxed text-muted-foreground/30 border-r border-border/20 mr-4 py-4">
-            {Array.from({ length: lineCount }, (_, i) => (
-              <span key={i}>{i + 1}</span>
-            ))}
-          </div>
-          <div className="overflow-x-auto flex-1 min-w-0">
-            {children}
-          </div>
-        </div>
+      <pre className="!bg-muted/60 !border !border-border/50 !rounded-xl !my-6 overflow-x-auto !w-full">
+        {children}
       </pre>
     </div>
   )
@@ -94,9 +86,7 @@ export function CodeViewer({ content }: CodeViewerProps) {
         components={{
           pre({ children }) {
             const codeText = extractText(children)
-            const lines = codeText.split('\n')
-            const lineCount = lines.length > 0 && lines[lines.length - 1] === '' ? lines.length - 1 : lines.length
-            return <CodeBlock codeText={codeText} lineCount={lineCount}>{children}</CodeBlock>
+            return <CodeBlock codeText={codeText}>{children}</CodeBlock>
           },
           code({ className, children, ...props }) {
             const isInline = !className
